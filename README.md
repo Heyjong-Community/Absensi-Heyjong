@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Absensi HEYJONG
 
-## Getting Started
+Aplikasi absensi event untuk HEYJONG Community. Peserta mengisi kehadiran lewat link atau QR per event, sedangkan pengurus mengelola event, member, akun, dan data absensi lewat dashboard admin.
 
-First, run the development server:
+**Stack:** Next.js 16 (App Router, Server Actions), React 19, Prisma 7 + PostgreSQL (Supabase), NextAuth v5 (login username/password), Tailwind CSS v4, shadcn/ui.
+
+## Setup lokal
+
+1. Install dependency (sekaligus menjalankan `prisma generate`):
+   ```bash
+   npm install
+   ```
+2. Salin `.env.example` menjadi `.env`, lalu isi nilainya.
+3. Siapkan database. Database ini dikelola dengan `prisma db push` (bukan migration):
+   ```bash
+   npm run migrate:push
+   ```
+4. Kalau database masih kosong, buat akun SuperAdmin pertama (isi `SEED_ADMIN_*` di `.env`):
+   ```bash
+   npm run db:seed
+   ```
+5. Jalankan aplikasi, lalu buka http://localhost:3000/login:
+   ```bash
+   npm run dev
+   ```
+
+## Struktur
+
+| Folder | Isi |
+|---|---|
+| `app/(attendance)` | Halaman publik: daftar event, form absen `/attendance/[slug]`, QR `/attendance/qr/[slug]` |
+| `app/(admin)` | Dashboard admin: `/dashboard`, `/activity` (event), `/member`, `/absensi`, `/account` |
+| `app/actions` | Server actions (semua action admin memanggil `requireSession` dari `lib/authz.ts`) |
+| `services` | Query database (Prisma) |
+| `lib` | Auth & role (`authz.ts`, `roles.ts`), aturan absensi (`attendance-rules.ts`), Prisma client |
+| `utils/date.ts` | Helper tanggal WIB, dipakai untuk semua input & tampilan tanggal |
+| `tests/e2e` | Tes end-to-end |
+
+## Aturan penting
+
+- **Waktu selalu WIB.** Server (Vercel) berjalan di UTC, jadi jangan pakai `getHours()`, `setHours()`, dan sejenisnya untuk tanggal event. Pakai helper di `utils/date.ts`.
+- **Absensi** hanya terbuka kalau event aktif dan hari ini (WIB) berada di antara hari pelaksanaan dan hari selesai event.
+- **Hak akses:** menu Account hanya untuk SuperAdmin dan Admin. Hanya SuperAdmin yang bisa membuat atau mengubah akun SuperAdmin, dan tidak ada yang bisa mengubah role/status akunnya sendiri.
+
+## Tes
+
+Tes end-to-end berjalan terhadap server yang menyala dan database di `DATABASE_URL`. Detail setup ada di [`tests/e2e/README.md`](tests/e2e/README.md).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev        # terminal 1
+npm run test:e2e   # terminal 2
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Deploy
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Di-deploy ke Vercel. Kalau `prisma/schema.prisma` berubah, terapkan ke database dengan `npm run migrate:push` sebelum atau bersamaan dengan deploy.
