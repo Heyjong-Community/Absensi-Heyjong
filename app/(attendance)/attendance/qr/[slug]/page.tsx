@@ -1,14 +1,16 @@
 import QRViewPage from '@/components/QRView';
 import { getEventBySlug } from '@/services/event';
-import { Event } from '@/types/event';
 import { ArrowLeft, QrCode } from 'lucide-react';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 
 export default async function QREventPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
   const event = await getEventBySlug(slug);
-  console.log('event - ', event);
+  if (!event) {
+    notFound();
+  }
   return (
     <main className='min-h-screen w-full bg-[#F7F4ED]'>
       <div className='mx-auto flex min-h-screen w-full max-w-5xl flex-col px-5 py-6 sm:px-8'>
@@ -53,7 +55,7 @@ export default async function QREventPage({ params }: { params: Promise<{ slug: 
         {/* =====================================================
             MAIN
         ====================================================== */}
-        <QRViewPage event={event as Event} />
+        <QRViewPage event={event} />
 
         {/* =====================================================
             FOOTER

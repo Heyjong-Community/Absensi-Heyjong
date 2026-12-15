@@ -1,6 +1,7 @@
 import { ArrowRight, CalendarDays, CheckCircle2, ChevronRight, Clock3, Users, UserCheck, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
+import { WIB_TIMEZONE, isSameWibDay, startOfWibDay, startOfWibMonth } from '@/utils/date';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,16 +9,16 @@ export default async function DashboardPage() {
   const totalEvents = await prisma.event.count();
   const totalMembers = await prisma.member.count();
 
-  const startOfToday = new Date();
-  startOfToday.setHours(0, 0, 0, 0);
-  const endOfToday = new Date();
-  endOfToday.setHours(23, 59, 59, 999);
+  // Batas hari & bulan dihitung dalam WIB (server berjalan di UTC).
+  const now = new Date();
+  const startOfToday = startOfWibDay(now);
+  const startOfTomorrow = new Date(startOfToday.getTime() + 24 * 60 * 60 * 1000);
 
   const attendanceToday = await prisma.attendance.count({
     where: {
       createdAt: {
         gte: startOfToday,
-        lte: endOfToday,
+        lt: startOfTomorrow,
       },
     },
   });
@@ -35,13 +36,8 @@ export default async function DashboardPage() {
     take: 3,
   });
 
-  const startOfMonth = new Date();
-  startOfMonth.setDate(1);
-  startOfMonth.setHours(0, 0, 0, 0);
-
-  const endOfMonth = new Date(startOfMonth);
-  endOfMonth.setMonth(endOfMonth.getMonth() + 1);
-  endOfMonth.setMilliseconds(-1);
+  const startOfMonth = startOfWibMonth(now);
+  const endOfMonth = new Date(startOfWibMonth(now, 1).getTime() - 1);
 
   const eventsThisMonth = await prisma.event.count({
     where: {
@@ -243,12 +239,16 @@ export default async function DashboardPage() {
             {recentEvents.length > 0 ? (
               recentEvents.map((event, index) => {
                 const eventDate = new Date(event.tanggalPelaksanaan);
-                const month = eventDate.toLocaleDateString('en-US', { month: 'short' });
-                const date = eventDate.toLocaleDateString('en-US', { day: '2-digit' });
-                const time = eventDate.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                const month = eventDate.toLocaleDateString('en-US', { month: 'short', timeZone: WIB_TIMEZONE });
+                const date = eventDate.toLocaleDateString('en-US', { day: '2-digit', timeZone: WIB_TIMEZONE });
+                const time = eventDate.toLocaleTimeString('id-ID', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  timeZone: WIB_TIMEZONE,
+                });
 
-                const isUpcoming = eventDate > new Date();
-                const isToday = eventDate.toDateString() === new Date().toDateString();
+                const isUpcoming = eventDate > now;
+                const isToday = isSameWibDay(eventDate, now);
 
                 return (
                   <div key={event.id} className={`mt-${index === 0 ? '6' : '5'} flex items-center gap-4 ${index !== recentEvents.length - 1 ? 'border-b border-[#172536]/10 pb-5' : ''}`}>

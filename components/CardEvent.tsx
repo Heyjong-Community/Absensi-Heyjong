@@ -1,9 +1,9 @@
 import { CalendarDays, MapPin, QrCode, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
-import { Button } from './ui/button';
 import { Event } from '@/types/event';
 import Image from 'next/image';
+import { formatWibDate } from '@/utils/date';
 
 interface CardEvent {
   event: Event;
@@ -145,11 +145,7 @@ export default function CardEvent({ event }: CardEvent) {
               <p className='text-[10px] font-bold uppercase tracking-wider text-[#172536]/30'>Tanggal</p>
 
               <p className='text-sm font-semibold text-[#172536]/70'>
-                {event.tanggalPelaksanaan.toLocaleDateString('id-ID', {
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric',
-                })}
+                {formatWibDate(event.tanggalPelaksanaan)}
               </p>
             </div>
           </div>

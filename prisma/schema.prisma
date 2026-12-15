@@ -50,7 +50,7 @@ model Session {
 model Event {
   id                 String       @id @default(uuid())
   nama               String       @db.VarChar(255)
-  slug               String       @db.VarChar(255)
+  slug               String       @unique @db.VarChar(255)
   tanggalPelaksanaan DateTime     @db.Timestamptz(6)
   tanggalSelesai     DateTime     @db.Timestamptz(6)
   lokasi             String?      @db.VarChar(255)

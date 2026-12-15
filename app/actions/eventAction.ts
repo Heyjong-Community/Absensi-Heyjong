@@ -1,10 +1,61 @@
 'use server';
 
-import { addNewEvent, getEventById, updateEventById } from '@/services/event';
+import { addNewEvent, getEventById, getEventBySlug, updateEventById } from '@/services/event';
 import { InitState } from '@/types/global';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireSession, UnauthorizedError } from '@/lib/authz';
+import { parseWibDateTimeLocal } from '@/utils/date';
+
+type EventInput = {
+  nama: string;
+  slug: string;
+  tanggalPelaksanaan: Date;
+  tanggalSelesai: Date;
+  lokasi?: string;
+  deskripsi?: string;
+};
+
+const SLUG_TAKEN = 'Slug sudah dipakai event lain, gunakan slug yang berbeda';
+
+/** Baca & validasi field form event. Jam diisi dalam WIB lewat input datetime-local. */
+function parseEventForm(formData: FormData): { data: EventInput } | { error: string } {
+  const get = (key: string) => ((formData.get(key) as string | null) ?? '').trim();
+
+  const nama = get('nama');
+  const slug = get('slug');
+  const tanggalPelaksanaanRaw = get('tanggalPelaksanaan');
+  const tanggalSelesaiRaw = get('tanggalSelesai');
+
+  if (!nama || !slug || !tanggalPelaksanaanRaw || !tanggalSelesaiRaw) {
+    return { error: 'Semua field harus diisi' };
+  }
+
+  const tanggalPelaksanaan = parseWibDateTimeLocal(tanggalPelaksanaanRaw);
+  if (!tanggalPelaksanaan) {
+    return { error: 'Format tanggal pelaksanaan tidak valid' };
+  }
+
+  const tanggalSelesai = parseWibDateTimeLocal(tanggalSelesaiRaw);
+  if (!tanggalSelesai) {
+    return { error: 'Format tanggal selesai tidak valid' };
+  }
+
+  if (tanggalSelesai < tanggalPelaksanaan) {
+    return { error: 'Tanggal selesai tidak boleh sebelum tanggal pelaksanaan' };
+  }
+
+  return {
+    data: {
+      nama,
+      slug,
+      tanggalPelaksanaan,
+      tanggalSelesai,
+      lokasi: get('lokasi') || undefined,
+      deskripsi: get('deskripsi') || undefined,
+    },
+  };
+}
 
 export async function actionAddNewEvent(prevState: InitState, formData: FormData): Promise<InitState> {
   let isSuccess = false;
@@ -12,25 +63,14 @@ export async function actionAddNewEvent(prevState: InitState, formData: FormData
   try {
     await requireSession();
 
-    const nama = formData.get('nama') as string;
-    const slug = formData.get('slug') as string;
-    const tanggalPelaksanaanRaw = formData.get('tanggalPelaksanaan') as string;
-    const tanggalSelesaiRaw = formData.get('tanggalSelesai') as string;
-    const lokasi = formData.get('lokasi') as string;
-    const deskripsi = formData.get('deskripsi') as string;
-
-    if (!nama || !slug || !tanggalPelaksanaanRaw || !tanggalSelesaiRaw) {
-      return { success: false, error: 'Semua field harus diisi' };
+    const parsed = parseEventForm(formData);
+    if ('error' in parsed) {
+      return { success: false, error: parsed.error };
     }
+    const { nama, slug, tanggalPelaksanaan, tanggalSelesai, lokasi, deskripsi } = parsed.data;
 
-    const tanggalPelaksanaan = new Date(tanggalPelaksanaanRaw);
-    if (isNaN(tanggalPelaksanaan.getTime())) {
-      return { success: false, error: 'Format tanggal pelaksanaan tidak valid' };
-    }
-
-    const tanggalSelesai = new Date(tanggalSelesaiRaw);
-    if (isNaN(tanggalSelesai.getTime())) {
-      return { success: false, error: 'Format tanggal selesai tidak valid' };
+    if (await getEventBySlug(slug)) {
+      return { success: false, error: SLUG_TAKEN };
     }
 
     await addNewEvent(nama, slug, tanggalPelaksanaan, tanggalSelesai, lokasi, deskripsi);
@@ -55,42 +95,28 @@ export async function actionUpdateEvent(formData: FormData): Promise<void> {
   await requireSession();
 
   try {
-    const eventId = (formData.get('eventId') as string | null) ?? '';
-    const nama = (formData.get('nama') as string | null) ?? '';
-    const slug = (formData.get('slug') as string | null) ?? '';
-    const tanggalPelaksanaanRaw = (formData.get('tanggalPelaksanaan') as string | null) ?? '';
-    const tanggalSelesaiRaw = (formData.get('tanggalSelesai') as string | null) ?? '';
-    const lokasi = (formData.get('lokasi') as string | null) ?? '';
-    const deskripsi = (formData.get('deskripsi') as string | null) ?? '';
-
-    if (!eventId || !nama || !slug || !tanggalPelaksanaanRaw || !tanggalSelesaiRaw) {
-      throw new Error('Semua field wajib diisi');
+    const eventId = ((formData.get('eventId') as string | null) ?? '').trim();
+    if (!eventId) {
+      throw new Error('Event tidak ditemukan');
     }
+
+    const parsed = parseEventForm(formData);
+    if ('error' in parsed) {
+      throw new Error(parsed.error);
+    }
+    const { nama, slug, tanggalPelaksanaan, tanggalSelesai, lokasi, deskripsi } = parsed.data;
 
     const existingEvent = await getEventById(eventId);
     if (!existingEvent) {
       throw new Error('Event tidak ditemukan');
     }
 
-    const tanggalPelaksanaan = new Date(tanggalPelaksanaanRaw);
-    if (isNaN(tanggalPelaksanaan.getTime())) {
-      throw new Error('Format tanggal pelaksanaan tidak valid');
+    const sameSlug = await getEventBySlug(slug);
+    if (sameSlug && sameSlug.id !== eventId) {
+      throw new Error(SLUG_TAKEN);
     }
 
-    const tanggalSelesai = new Date(tanggalSelesaiRaw);
-    if (isNaN(tanggalSelesai.getTime())) {
-      throw new Error('Format tanggal selesai tidak valid');
-    }
-
-    await updateEventById(
-      eventId,
-      nama,
-      slug,
-      tanggalPelaksanaan,
-      tanggalSelesai,
-      lokasi || undefined,
-      deskripsi || undefined,
-    );
+    await updateEventById(eventId, nama, slug, tanggalPelaksanaan, tanggalSelesai, lokasi, deskripsi);
   } catch (error) {
     console.log('error - ', error);
     throw new Error('Gagal memperbarui event');
