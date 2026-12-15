@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import type { TargetPeserta } from '@/prisma/generated/prisma/client';
 
 export async function listEvent() {
   return prisma.event.findMany({
@@ -23,6 +24,7 @@ export async function addNewEvent(
   tanggalSelesai: Date,
   lokasi?: string,
   deskripsi?: string,
+  target: TargetPeserta = 'Semua',
 ) {
   return prisma.event.create({
     data: {
@@ -32,6 +34,7 @@ export async function addNewEvent(
       tanggalSelesai,
       lokasi,
       deskripsi,
+      target,
     },
   });
 }
@@ -52,6 +55,7 @@ export async function updateEventById(
   tanggalSelesai: Date,
   lokasi?: string,
   deskripsi?: string,
+  target: TargetPeserta = 'Semua',
 ) {
   return prisma.event.update({
     where: {
@@ -64,6 +68,7 @@ export async function updateEventById(
       tanggalSelesai,
       lokasi,
       deskripsi,
+      target,
     },
   });
 }

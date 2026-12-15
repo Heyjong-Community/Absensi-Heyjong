@@ -39,6 +39,7 @@ Aplikasi absensi event untuk HEYJONG Community. Peserta mengisi kehadiran lewat 
 ## Aturan penting
 
 - **Waktu selalu WIB.** Server (Vercel) berjalan di UTC, jadi jangan pakai `getHours()`, `setHours()`, dan sejenisnya untuk tanggal event. Pakai helper di `utils/date.ts`.
+- **Setelah mengubah `prisma/schema.prisma`:** jalankan `npm run migrate:push` (atau `npx prisma generate` kalau database sudah diubah), lalu **restart `npm run dev`**. Prisma client disimpan di memori saat development, jadi server lama tidak mengenal perubahan schema.
 - **Absensi** hanya terbuka kalau event aktif dan hari ini (WIB) berada di antara hari pelaksanaan dan hari selesai event.
 - **Hak akses:** menu Account hanya untuk SuperAdmin dan Admin. Hanya SuperAdmin yang bisa membuat atau mengubah akun SuperAdmin, dan tidak ada yang bisa mengubah role/status akunnya sendiri.
 

@@ -4,6 +4,7 @@ import QRDialog from '@/components/QRDialog';
 import { Button } from '@/components/ui/button';
 import { Event } from '@/types/event';
 import { formatDate } from '@/utils/date';
+import { targetLabel } from '@/lib/event-target';
 
 import { ColumnDef } from '@tanstack/react-table';
 
@@ -70,6 +71,20 @@ export const columns: ColumnDef<Event>[] = [
 
       return <span className='text-sm text-[#172536]/70'>{formatDate(String(selesai))}</span>;
     },
+  },
+
+  // ==========================================================
+  // TARGET PESERTA
+  // ==========================================================
+
+  {
+    accessorKey: 'target',
+
+    header: 'Target',
+
+    cell: ({ row }) => (
+      <span className='whitespace-nowrap text-sm text-[#172536]/70'>{targetLabel(row.original.target)}</span>
+    ),
   },
 
   // ==========================================================

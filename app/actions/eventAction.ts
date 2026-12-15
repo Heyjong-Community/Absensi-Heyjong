@@ -6,6 +6,8 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireSession, UnauthorizedError } from '@/lib/authz';
 import { parseWibDateTimeLocal } from '@/utils/date';
+import { isTargetPeserta } from '@/lib/event-target';
+import type { TargetPeserta } from '@/prisma/generated/prisma/client';
 
 type EventInput = {
   nama: string;
@@ -14,6 +16,7 @@ type EventInput = {
   tanggalSelesai: Date;
   lokasi?: string;
   deskripsi?: string;
+  target: TargetPeserta;
 };
 
 const SLUG_TAKEN = 'Slug sudah dipakai event lain, gunakan slug yang berbeda';
@@ -45,6 +48,11 @@ function parseEventForm(formData: FormData): { data: EventInput } | { error: str
     return { error: 'Tanggal selesai tidak boleh sebelum tanggal pelaksanaan' };
   }
 
+  const target = get('target') || 'Semua';
+  if (!isTargetPeserta(target)) {
+    return { error: 'Target peserta tidak valid' };
+  }
+
   return {
     data: {
       nama,
@@ -53,6 +61,7 @@ function parseEventForm(formData: FormData): { data: EventInput } | { error: str
       tanggalSelesai,
       lokasi: get('lokasi') || undefined,
       deskripsi: get('deskripsi') || undefined,
+      target,
     },
   };
 }
@@ -67,13 +76,13 @@ export async function actionAddNewEvent(prevState: InitState, formData: FormData
     if ('error' in parsed) {
       return { success: false, error: parsed.error };
     }
-    const { nama, slug, tanggalPelaksanaan, tanggalSelesai, lokasi, deskripsi } = parsed.data;
+    const { nama, slug, tanggalPelaksanaan, tanggalSelesai, lokasi, deskripsi, target } = parsed.data;
 
     if (await getEventBySlug(slug)) {
       return { success: false, error: SLUG_TAKEN };
     }
 
-    await addNewEvent(nama, slug, tanggalPelaksanaan, tanggalSelesai, lokasi, deskripsi);
+    await addNewEvent(nama, slug, tanggalPelaksanaan, tanggalSelesai, lokasi, deskripsi, target);
 
     isSuccess = true;
   } catch (error) {
@@ -104,7 +113,7 @@ export async function actionUpdateEvent(formData: FormData): Promise<void> {
     if ('error' in parsed) {
       throw new Error(parsed.error);
     }
-    const { nama, slug, tanggalPelaksanaan, tanggalSelesai, lokasi, deskripsi } = parsed.data;
+    const { nama, slug, tanggalPelaksanaan, tanggalSelesai, lokasi, deskripsi, target } = parsed.data;
 
     const existingEvent = await getEventById(eventId);
     if (!existingEvent) {
@@ -116,7 +125,7 @@ export async function actionUpdateEvent(formData: FormData): Promise<void> {
       throw new Error(SLUG_TAKEN);
     }
 
-    await updateEventById(eventId, nama, slug, tanggalPelaksanaan, tanggalSelesai, lokasi, deskripsi);
+    await updateEventById(eventId, nama, slug, tanggalPelaksanaan, tanggalSelesai, lokasi, deskripsi, target);
   } catch (error) {
     console.log('error - ', error);
     throw new Error('Gagal memperbarui event');

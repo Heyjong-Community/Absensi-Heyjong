@@ -4,7 +4,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { getEventById } from '@/services/event';
-import { ArrowLeft, CalendarDays, MapPin, PencilLine } from 'lucide-react';
+import { ArrowLeft, CalendarDays, MapPin, PencilLine, UsersRound } from 'lucide-react';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { TARGET_PESERTA_OPTIONS } from '@/lib/event-target';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { toWibDateTimeLocal } from '@/utils/date';
@@ -141,6 +143,31 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
                     focus-visible:ring-[#8E2730]/10
                   '
                 />
+              </div>
+
+              {/* Target peserta */}
+              <div className='space-y-2'>
+                <Label className='flex items-center gap-1.5 text-sm font-bold text-[#172536]'>
+                  <UsersRound className='h-3.5 w-3.5 text-[#8E2730]' />
+                  Target Peserta
+                </Label>
+
+                <Select name='target' defaultValue={event.target} required>
+                  <SelectTrigger className='h-11 w-full rounded-xl border-[#172536]/10 bg-[#F7F4ED]/30 text-[#172536]'>
+                    <SelectValue placeholder='Pilih target peserta' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {TARGET_PESERTA_OPTIONS.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+
+                <p className='text-xs text-[#172536]/40'>Siapa yang seharusnya hadir. Dipakai untuk menghitung persentase kehadiran.</p>
               </div>
 
               <div className='space-y-2'>

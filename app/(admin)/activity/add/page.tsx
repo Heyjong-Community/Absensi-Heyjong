@@ -7,7 +7,9 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { InitState, responseState } from '@/types/global';
 import { generateSlug } from '@/utils/slug';
-import { ArrowLeft, CalendarDays, MapPin, Plus } from 'lucide-react';
+import { ArrowLeft, CalendarDays, MapPin, Plus, UsersRound } from 'lucide-react';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { TARGET_PESERTA_OPTIONS } from '@/lib/event-target';
 import Link from 'next/link';
 import React, { useActionState, useState } from 'react';
 
@@ -186,6 +188,33 @@ export default function AddNewEventPage() {
                     focus-visible:ring-[#8E2730]/10
                   '
                 />
+              </div>
+
+
+              {/* Target peserta */}
+
+              <div className='space-y-2'>
+                <Label className='flex items-center gap-1.5 text-sm font-bold text-[#172536]'>
+                  <UsersRound className='h-3.5 w-3.5 text-[#8E2730]' />
+                  Target Peserta
+                </Label>
+
+                <Select name='target' defaultValue={'Semua'} required>
+                  <SelectTrigger className='h-11 w-full rounded-xl border-[#172536]/10 bg-[#F7F4ED]/30 text-[#172536]'>
+                    <SelectValue placeholder='Pilih target peserta' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {TARGET_PESERTA_OPTIONS.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+
+                <p className='text-xs text-[#172536]/40'>Siapa yang seharusnya hadir. Dipakai untuk menghitung persentase kehadiran.</p>
               </div>
 
               {/* Tanggal Pelaksanaan */}
