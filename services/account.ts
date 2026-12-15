@@ -33,3 +33,11 @@ export async function getListAccessAccount() {
     },
   });
 }
+
+/** Cari user berdasarkan username (tanpa membedakan huruf besar/kecil). */
+export async function getAccountByUsername(username: string) {
+  return prisma.user.findFirst({
+    where: { username: { equals: username, mode: 'insensitive' } },
+    select: { id: true },
+  });
+}

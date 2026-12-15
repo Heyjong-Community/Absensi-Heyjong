@@ -8,7 +8,7 @@ export class UnauthorizedError extends Error {
   }
 }
 
-export const ACCOUNT_MANAGER_ROLES: RoleUser[] = ['SuperAdmin', 'Admin'];
+export { ACCOUNT_MANAGER_ROLES } from '@/lib/roles';
 
 /**
  * Pastikan request berasal dari user yang sudah login (dan, jika diberikan, memiliki salah satu role).

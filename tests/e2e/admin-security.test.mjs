@@ -208,3 +208,81 @@ describe('Pembatasan role (akun Pengurus)', () => {
     assert.equal(rows.length, 0);
   });
 });
+
+describe('Validasi pembuatan akun', () => {
+  const accountFields = (key, overrides = {}) => ({
+    nama: `${RUN}-${key}`,
+    username: slug(key),
+    password: 'tes-akun-123',
+    role: 'Staff',
+    status: 'Aktif',
+    ...overrides,
+  });
+  const userCount = async (key) =>
+    (await db.query('select count(*)::int as n from "User" where nama = $1', [`${RUN}-${key}`])).rows[0].n;
+
+  test('role yang tidak ada ditolak', async () => {
+    const res = await callStateAction('/account/add', actions.addAccount, accountFields('role-aneh', { role: 'Raja' }), adminCookie);
+    assert.match(res.body, /Role tidak valid/);
+    assert.equal(await userCount('role-aneh'), 0);
+  });
+
+  test('status yang tidak ada ditolak', async () => {
+    const res = await callStateAction('/account/add', actions.addAccount, accountFields('status-aneh', { status: 'Hapus' }), adminCookie);
+    assert.match(res.body, /Status tidak valid/);
+    assert.equal(await userCount('status-aneh'), 0);
+  });
+
+  test('password kurang dari 6 karakter ditolak', async () => {
+    const res = await callStateAction('/account/add', actions.addAccount, accountFields('pendek', { password: '123' }), adminCookie);
+    assert.match(res.body, /Password minimal 6 karakter/);
+    assert.equal(await userCount('pendek'), 0);
+  });
+
+  test('username dengan spasi ditolak', async () => {
+    const res = await callStateAction('/account/add', actions.addAccount, accountFields('spasi', { username: 'ada spasi' }), adminCookie);
+    assert.match(res.body, /tidak boleh mengandung spasi/);
+    assert.equal(await userCount('spasi'), 0);
+  });
+
+  test('username yang sudah dipakai ditolak (tanpa membedakan huruf besar/kecil)', async () => {
+    const username = requireEnv('E2E_ADMIN_USERNAME').toUpperCase();
+    const res = await callStateAction('/account/add', actions.addAccount, accountFields('dobel', { username }), adminCookie);
+    assert.match(res.body, /Username sudah dipakai/);
+    assert.equal(await userCount('dobel'), 0);
+  });
+
+  describe('sebagai Admin', () => {
+    let adminRoleCookie;
+
+    before(async () => {
+      const password = 'tes-admin-123';
+      const res = await callStateAction(
+        '/account/add',
+        actions.addAccount,
+        accountFields('admin', { role: 'Admin', password }),
+        adminCookie,
+      );
+      assert.match(res.redirect ?? '', /^\/account/, `gagal membuat akun Admin: ${res.body.slice(0, 200)}`);
+      adminRoleCookie = await login(slug('admin'), password);
+      assert.equal((await getSession(adminRoleCookie))?.user?.role, 'Admin');
+    });
+
+    test('Admin tidak bisa membuat akun SuperAdmin', async () => {
+      const res = await callStateAction(
+        '/account/add',
+        actions.addAccount,
+        accountFields('admin-to-super', { role: 'SuperAdmin' }),
+        adminRoleCookie,
+      );
+      assert.match(res.body, /tidak boleh membuat akun dengan role SuperAdmin/);
+      assert.equal(await userCount('admin-to-super'), 0);
+    });
+
+    test('Admin bisa membuat akun Staff', async () => {
+      const res = await callStateAction('/account/add', actions.addAccount, accountFields('admin-to-staff'), adminRoleCookie);
+      assert.match(res.redirect ?? '', /^\/account/, res.body.slice(0, 200));
+      assert.equal(await userCount('admin-to-staff'), 1);
+    });
+  });
+});

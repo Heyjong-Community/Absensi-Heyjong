@@ -14,31 +14,15 @@ import { ArrowLeft, KeyRound, ShieldCheck, UserPlus, UserRound } from 'lucide-re
 
 import Link from 'next/link';
 import React, { useActionState } from 'react';
+import { useSession } from 'next-auth/react';
+import { assignableRoles } from '@/lib/roles';
 
-const role = [
-  {
-    label: 'SuperAdmin',
-    value: 'SuperAdmin',
-  },
-  {
-    label: 'Pengurus',
-    value: 'Pengurus',
-  },
-  {
-    label: 'Staff',
-    value: 'Staff',
-  },
-  {
-    label: 'Member',
-    value: 'Member',
-  },
-  {
-    label: 'Volunteer',
-    value: 'Volunteer',
-  },
-];
 
 export default function AccessAccountAddPage() {
+  const { data: session } = useSession();
+  // Admin tidak bisa membuat SuperAdmin; server juga mengecek aturan yang sama.
+  const roleOptions = assignableRoles(session?.user?.role);
+
   const [state, formAction, isPending] = useActionState<AccessAccountState, FormData>(
     (prevState, formData) => actionNewAccessAccount(prevState, formData),
     responseState,
@@ -173,7 +157,8 @@ export default function AccessAccountAddPage() {
                   type='password'
                   id='password'
                   name='password'
-                  placeholder='Masukkan password'
+                  placeholder='Minimal 6 karakter'
+                  minLength={6}
                   required
                   className='
                     h-11
@@ -212,9 +197,9 @@ export default function AccessAccountAddPage() {
 
                   <SelectContent>
                     <SelectGroup>
-                      {role.map((item) => (
-                        <SelectItem key={item.value} value={item.value}>
-                          {item.label}
+                      {roleOptions.map((role) => (
+                        <SelectItem key={role} value={role}>
+                          {role}
                         </SelectItem>
                       ))}
                     </SelectGroup>
@@ -256,7 +241,7 @@ export default function AccessAccountAddPage() {
             {state.error && (
               <div className='px-6 pb-6 sm:px-8'>
                 <div className='rounded-xl border border-red-200 bg-red-50 px-4 py-3'>
-                  <p className='text-sm font-medium text-red-600'>Terjadi error, gagal menambahkan akun.</p>
+                  <p className='text-sm font-medium text-red-600'>{state.error}</p>
                 </div>
               </div>
             )}
