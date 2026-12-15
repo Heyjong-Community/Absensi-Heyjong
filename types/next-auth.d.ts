@@ -1,7 +1,7 @@
 // types/next-auth.d.ts
-import { RoleUser } from '@prisma/client';
+import type { RoleUser } from '@/prisma/generated/prisma/client';
 import { DefaultSession } from 'next-auth';
-import { JWT as DefaultJWT } from 'next-auth/jwt';
+import 'next-auth/jwt';
 
 declare module 'next-auth' {
   interface User {

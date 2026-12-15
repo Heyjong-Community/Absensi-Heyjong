@@ -21,9 +21,7 @@ import {
   CalendarDays,
   ChevronRight,
   LayoutDashboard,
-  Settings,
   ShieldCheck,
-  UserRound,
   Users,
 } from 'lucide-react';
 

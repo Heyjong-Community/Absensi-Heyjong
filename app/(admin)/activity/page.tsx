@@ -1,7 +1,6 @@
 import React from 'react';
 import { CalendarDays, CheckCircle2, Clock3, Plus } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
 import { columns } from './columns';
 import { DataTable } from '@/components/data-table';
 import Link from 'next/link';
