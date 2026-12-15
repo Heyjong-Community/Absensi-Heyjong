@@ -160,7 +160,7 @@ export default function NavDash() {
                     focus:text-[#8E2730]
                   '
                   render={
-                    <Link href='/dashboard/account' className='flex w-full items-center gap-3'>
+                    <Link href='/profile' className='flex w-full items-center gap-3'>
                       <div className='flex size-8 items-center justify-center rounded-lg bg-[#172536]/5'>
                         <UserRound className='size-4' />
                       </div>

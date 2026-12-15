@@ -62,3 +62,20 @@ export async function updateAccessAccount(
     },
   });
 }
+
+/** Hash password akun, hanya untuk verifikasi password lama di sisi server. */
+export async function getAccountPasswordHash(id: string) {
+  const user = await prisma.user.findUnique({ where: { id }, select: { password: true } });
+  return user?.password ?? null;
+}
+
+/** Perbarui profil milik user sendiri: hanya nama dan (opsional) password. */
+export async function updateOwnProfile(id: string, nama: string, newPassword?: string) {
+  return prisma.user.update({
+    where: { id },
+    data: {
+      nama,
+      ...(newPassword ? { password: hashSync(newPassword, genSaltSync(10)) } : {}),
+    },
+  });
+}

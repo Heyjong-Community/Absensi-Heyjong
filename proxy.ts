@@ -8,7 +8,7 @@ export default auth((req) => {
   const { pathname } = req.nextUrl;
 
   // Daftar route yang berada di dalam folder (admin)
-  const adminRoutes = ['/dashboard', '/absensi', '/account', '/activity', '/member'];
+  const adminRoutes = ['/dashboard', '/absensi', '/account', '/activity', '/member', '/profile'];
 
   const isAccessingAdminArea = adminRoutes.some((route) => pathname.startsWith(route));
   const isAuthRoute = pathname === '/login';
@@ -32,5 +32,13 @@ export default auth((req) => {
 });
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/absensi/:path*', '/account/:path*', '/activity/:path*', '/member/:path*', '/login'],
+  matcher: [
+    '/dashboard/:path*',
+    '/absensi/:path*',
+    '/account/:path*',
+    '/activity/:path*',
+    '/member/:path*',
+    '/profile/:path*',
+    '/login',
+  ],
 };
