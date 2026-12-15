@@ -58,7 +58,7 @@ before(async () => {
   assert.ok(superId, 'session.user.id kosong');
 
   actions.addAccount = await getActionId('actionNewAccessAccount', '/account/add', superCookie);
-  await createAccount('staff', 'Staff');
+  await createAccount('staff', 'Pengurus');
   actions.updateAccount = await getActionId('actionUpdateAccessAccount', `/account/edit/${accounts.staff}`, superCookie);
 });
 
@@ -121,6 +121,13 @@ describe('Edit akun sebagai SuperAdmin', () => {
     assert.match(res.body, /Role tidak valid/);
   });
 
+  for (const removed of ['Staff', 'Member', 'Volunteer']) {
+    test(`role ${removed} sudah tidak bisa dipakai`, async () => {
+      const res = await edit(accounts.staff, { role: removed });
+      assert.match(res.body, /Role tidak valid/);
+    });
+  }
+
   test('tidak bisa mengubah role/status akun sendiri', async () => {
     const res = await edit(superId, { status: 'NonAktif' });
     assert.match(res.body, /tidak bisa mengubah role atau status akunmu sendiri/);
@@ -157,9 +164,9 @@ describe('Edit akun sebagai Admin', () => {
   });
 
   test('bisa mengubah akun dengan role di bawahnya', async () => {
-    const res = await edit(accounts.staff, { role: 'Staff' }, adminCookie);
+    const res = await edit(accounts.staff, { role: 'Admin' }, adminCookie);
     assert.match(res.redirect ?? '', /^\/account/, res.body.slice(0, 200));
-    assert.equal((await getUser(accounts.staff)).role, 'Staff');
+    assert.equal((await getUser(accounts.staff)).role, 'Admin');
   });
 });
 

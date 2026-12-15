@@ -214,7 +214,7 @@ describe('Validasi pembuatan akun', () => {
     nama: `${RUN}-${key}`,
     username: slug(key),
     password: 'tes-akun-123',
-    role: 'Staff',
+    role: 'Pengurus',
     status: 'Aktif',
     ...overrides,
   });
@@ -279,7 +279,7 @@ describe('Validasi pembuatan akun', () => {
       assert.equal(await userCount('admin-to-super'), 0);
     });
 
-    test('Admin bisa membuat akun Staff', async () => {
+    test('Admin bisa membuat akun Pengurus', async () => {
       const res = await callStateAction('/account/add', actions.addAccount, accountFields('admin-to-staff'), adminRoleCookie);
       assert.match(res.redirect ?? '', /^\/account/, res.body.slice(0, 200));
       assert.equal(await userCount('admin-to-staff'), 1);

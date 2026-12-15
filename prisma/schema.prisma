@@ -89,9 +89,6 @@ enum RoleUser {
   SuperAdmin
   Admin
   Pengurus
-  Staff
-  Member
-  Volunteer
 }
 
 enum StatusUser {

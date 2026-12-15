@@ -1,7 +1,7 @@
 // Aman di-import dari client component: tidak ada kode server di file ini.
 import type { RoleUser, StatusUser } from '@/prisma/generated/prisma/client';
 
-export const ROLE_USER: RoleUser[] = ['SuperAdmin', 'Admin', 'Pengurus', 'Staff', 'Member', 'Volunteer'];
+export const ROLE_USER: RoleUser[] = ['SuperAdmin', 'Admin', 'Pengurus'];
 export const STATUS_USER: StatusUser[] = ['Aktif', 'NonAktif'];
 
 /** Role yang boleh membuka & mengelola menu Account. */
