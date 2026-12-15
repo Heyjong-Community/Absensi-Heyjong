@@ -16,6 +16,16 @@ export async function getAllAttendee() {
   });
 }
 
+/** Cari absensi dengan nama yang sama di event ini (tanpa membedakan huruf besar/kecil). */
+export async function findAttendanceByName(eventId: string, nama: string) {
+  return prisma.attendance.findFirst({
+    where: {
+      eventId,
+      nama: { equals: nama, mode: 'insensitive' },
+    },
+  });
+}
+
 export async function addAttendance(eventId: string, nama: string, status: StatusAttendee) {
   return prisma.attendance.create({
     data: {

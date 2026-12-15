@@ -3,12 +3,23 @@ import { getEventBySlug } from '@/services/event';
 import Link from 'next/link';
 import Image from 'next/image';
 import { listMemberHeyjong } from '@/services/member';
+import { notFound } from 'next/navigation';
+import { getAttendanceClosedReason } from '@/lib/attendance-rules';
+import { formatWibDate } from '@/utils/date';
+
+// Status buka/tutup absensi bergantung pada tanggal hari ini, jadi halaman selalu dirender ulang.
+export const dynamic = 'force-dynamic';
 
 export default async function AttendanceEventPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
   const event = await getEventBySlug(slug);
-  const members = await listMemberHeyjong();
+  if (!event) {
+    notFound();
+  }
+
+  const closedReason = getAttendanceClosedReason(event);
+  const members = closedReason ? [] : await listMemberHeyjong();
 
   return (
     <div className='relative min-h-screen w-full overflow-hidden bg-[#F7F4ED] text-[#172536]'>
@@ -166,8 +177,16 @@ export default async function AttendanceEventPage({ params }: { params: Promise<
                 <div className='ml-auto hidden h-10 w-10 rotate-12 rounded-xl bg-[#EFCB2D] sm:block' />
               </div>
 
-              {/* Existing form */}
-              <AttendanceForm event={event} members={members} />
+              {closedReason ? (
+                <div role='status' className='rounded-2xl border border-[#172536]/10 bg-[#F7F4ED] px-6 py-8 text-center'>
+                  <p className='text-xs font-bold uppercase tracking-wider text-[#8E2730]/60'>Absensi ditutup</p>
+                  <h3 className='mt-2 text-lg font-black text-[#172536]'>{event.nama}</h3>
+                  <p className='mt-1 text-sm text-[#172536]/50'>{formatWibDate(event.tanggalPelaksanaan)}</p>
+                  <p className='mx-auto mt-4 max-w-sm text-sm leading-6 text-[#172536]/70'>{closedReason}</p>
+                </div>
+              ) : (
+                <AttendanceForm event={event} members={members} />
+              )}
             </div>
           </div>
         </div>

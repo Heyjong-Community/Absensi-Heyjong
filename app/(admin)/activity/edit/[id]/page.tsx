@@ -7,15 +7,7 @@ import { getEventById } from '@/services/event';
 import { ArrowLeft, CalendarDays, MapPin, PencilLine } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-
-function formatDateTimeLocal(value: Date | string) {
-  const date = new Date(value);
-  const pad = (number: number) => String(number).padStart(2, '0');
-
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(
-    date.getMinutes(),
-  )}`;
-}
+import { toWibDateTimeLocal } from '@/utils/date';
 
 export default async function EditEventPage({ params }: { params: Promise<{ id: string }> | { id: string } }) {
   const resolvedParams = await params;
@@ -165,7 +157,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
                   type='datetime-local'
                   id='tanggalPelaksanaan'
                   name='tanggalPelaksanaan'
-                  defaultValue={formatDateTimeLocal(event.tanggalPelaksanaan)}
+                  defaultValue={toWibDateTimeLocal(event.tanggalPelaksanaan)}
                   required
                   className='
                     h-11
@@ -190,7 +182,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
                   type='datetime-local'
                   id='tanggalSelesai'
                   name='tanggalSelesai'
-                  defaultValue={formatDateTimeLocal(event.tanggalSelesai)}
+                  defaultValue={toWibDateTimeLocal(event.tanggalSelesai)}
                   required
                   className='
                     h-11

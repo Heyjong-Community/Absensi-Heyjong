@@ -104,6 +104,7 @@ export async function submitPlainForm(pagePath, cookie, fields) {
 export async function cleanupTestData(db) {
   const like = `${TEST_PREFIX}%`;
   await db.query('delete from "Attendance" where nama like $1', [like]);
+  await db.query('delete from "Attendance" where "eventId" in (select id from "Event" where nama like $1)', [like]);
   await db.query('delete from "Event" where nama like $1', [like]);
   await db.query('delete from "Member" where "namaLengkap" like $1', [like]);
   await db.query('delete from "User" where nama like $1', [like]);

@@ -7,7 +7,7 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { cn } from '@/lib/utils';
-import { HandHeart, BadgeCheck, Briefcase, Crown, CalendarDays, UserSearch, Brain } from 'lucide-react';
+import { HandHeart, BadgeCheck, Crown, CalendarDays, UserSearch, Brain } from 'lucide-react';
 import { InitState, responseState } from '@/types/global';
 import { actionAddAttendance } from '@/app/actions/attendanceAction';
 
@@ -179,18 +179,17 @@ export default function AttendanceForm({ event, members }: AttendanceFormProps) 
           </div>
 
           {state.error && (
-            <section className='w-full lg:w-1/2'>
-              <div className='bg-red-100 border border-red-300 rounded-lg py-2 px-4'>
-                <p className='text-sm text-red-500'>Terjadi error, gagal tambah event.</p>
-              </div>
-            </section>
+            <div role='alert' className='rounded-lg border border-red-300 bg-red-100 px-4 py-2'>
+              <p className='text-sm text-red-600'>{state.error}</p>
+            </div>
           )}
 
           <button
             type='submit'
-            className='w-full rounded-xl cursor-pointer bg-linear-to-r from-[#DF334D] via-[#EE7032] to-[#E5D92C] py-3 text-sm font-semibold text-white shadow-lg shadow-orange-200 transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99]'
+            disabled={isPending}
+            className='w-full rounded-xl cursor-pointer bg-linear-to-r from-[#DF334D] via-[#EE7032] to-[#E5D92C] py-3 text-sm font-semibold text-white shadow-lg shadow-orange-200 transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60'
           >
-            Catat Kehadiran
+            {isPending ? 'Menyimpan...' : 'Catat Kehadiran'}
           </button>
           {/* <button
             type='submit'
