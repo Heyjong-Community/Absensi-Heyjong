@@ -28,7 +28,7 @@ import { useSession } from 'next-auth/react';
 export default function NavDash() {
   const { data: session } = useSession();
   return (
-    <nav className='sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-[#172536]/10 bg-[#F7F4ED]/95 px-4 backdrop-blur-md sm:px-6'>
+    <nav className='sticky top-0 z-40 print:hidden flex h-16 w-full items-center justify-between border-b border-[#172536]/10 bg-[#F7F4ED]/95 px-4 backdrop-blur-md sm:px-6'>
       {/* =====================================================
           LEFT
       ====================================================== */}

@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { usePathname } from 'next/navigation';
 
 import {
   Sidebar,
@@ -87,7 +88,7 @@ const data = {
       items: [
         {
           title: 'Analisis Kehadiran',
-          url: '#',
+          url: '/analisis',
           icon: BarChart3,
           isActive: false,
         },
@@ -101,6 +102,7 @@ const data = {
 // ============================================================
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const pathname = usePathname();
   return (
     <Sidebar {...props} className='border-r-0'>
       {/* =====================================================
@@ -176,11 +178,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               <SidebarMenu>
                 {group.items.map((item) => {
                   const Icon = item.icon;
+                  const isActive = item.url !== '#' && (pathname === item.url || pathname.startsWith(`${item.url}/`));
 
                   return (
                     <SidebarMenuItem key={item.title}>
                       <SidebarMenuButton
-                        isActive={item.isActive}
+                        isActive={isActive}
                         render={
                           <Link
                             href={item.url}

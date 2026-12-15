@@ -24,7 +24,10 @@ export default function DashboardLayout({
       <body className='w-full'>
         <SessionProvider>
           <SidebarProvider>
-            <AppSidebar />
+            {/* Sidebar & navbar tidak ikut dicetak (laporan Analisis Kehadiran). */}
+            <div className='contents print:hidden'>
+              <AppSidebar />
+            </div>
             <main className='w-full overflow-hidden'>
               <NavDash />
               <div>{children}</div>
