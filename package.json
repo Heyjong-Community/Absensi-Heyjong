@@ -9,6 +9,7 @@
     "migrate:push": "prisma db push --skip-generate",
     "start": "next start",
     "lint": "eslint",
+    "test:e2e": "node --test \"tests/e2e/*.test.mjs\"",
     "postinstall": "prisma generate"
   },
   "dependencies": {

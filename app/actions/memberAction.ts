@@ -4,11 +4,14 @@ import { addMemberHeyjong, getMemberById, updateMemberHeyjong } from '@/services
 import { InitState } from '@/types/global';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { requireSession, UnauthorizedError } from '@/lib/authz';
 
 export async function actionAddMemberHeyjong(prevState: InitState, formData: FormData): Promise<InitState> {
   let isSuccess = false;
 
   try {
+    await requireSession();
+
     const nameLengkap = formData.get('namaLengkap') as string;
     const panggilan = formData.get('panggilan') as string;
     const gender = formData.get('gender') as 'LakiLaki' | 'Perempuan';
@@ -22,6 +25,9 @@ export async function actionAddMemberHeyjong(prevState: InitState, formData: For
 
     isSuccess = true;
   } catch (error) {
+    if (error instanceof UnauthorizedError) {
+      return { success: false, error: error.message };
+    }
     console.log('error - ', error);
     return { success: false, error: 'Gagal tambah member' };
   }
@@ -34,6 +40,8 @@ export async function actionAddMemberHeyjong(prevState: InitState, formData: For
 }
 
 export async function actionUpdateMemberHeyjong(formData: FormData): Promise<void> {
+  await requireSession();
+
   try {
     const memberId = (formData.get('memberId') as string | null) ?? '';
     const namaLengkap = (formData.get('namaLengkap') as string | null) ?? '';
@@ -52,11 +60,12 @@ export async function actionUpdateMemberHeyjong(formData: FormData): Promise<voi
     }
 
     await updateMemberHeyjong(memberId, namaLengkap, panggilan, gender, status);
-
-    revalidatePath('/member');
-    redirect('/member');
   } catch (error) {
     console.log('error - ', error);
     throw new Error('Gagal memperbarui member');
   }
+
+  // redirect() melempar NEXT_REDIRECT, jadi harus di luar try/catch agar tidak tertangkap sebagai error.
+  revalidatePath('/member');
+  redirect('/member');
 }

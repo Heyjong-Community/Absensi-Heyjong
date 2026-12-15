@@ -4,11 +4,14 @@ import { addNewEvent, getEventById, updateEventById } from '@/services/event';
 import { InitState } from '@/types/global';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { requireSession, UnauthorizedError } from '@/lib/authz';
 
 export async function actionAddNewEvent(prevState: InitState, formData: FormData): Promise<InitState> {
   let isSuccess = false;
 
   try {
+    await requireSession();
+
     const nama = formData.get('nama') as string;
     const slug = formData.get('slug') as string;
     const tanggalPelaksanaanRaw = formData.get('tanggalPelaksanaan') as string;
@@ -34,6 +37,9 @@ export async function actionAddNewEvent(prevState: InitState, formData: FormData
 
     isSuccess = true;
   } catch (error) {
+    if (error instanceof UnauthorizedError) {
+      return { success: false, error: error.message };
+    }
     console.log('error - ', error);
     return { success: false, error: 'Gagal buat event' };
   }
@@ -46,6 +52,8 @@ export async function actionAddNewEvent(prevState: InitState, formData: FormData
 }
 
 export async function actionUpdateEvent(formData: FormData): Promise<void> {
+  await requireSession();
+
   try {
     const eventId = (formData.get('eventId') as string | null) ?? '';
     const nama = (formData.get('nama') as string | null) ?? '';
@@ -83,11 +91,12 @@ export async function actionUpdateEvent(formData: FormData): Promise<void> {
       lokasi || undefined,
       deskripsi || undefined,
     );
-
-    revalidatePath('/activity');
-    redirect('/activity');
   } catch (error) {
     console.log('error - ', error);
     throw new Error('Gagal memperbarui event');
   }
+
+  // redirect() melempar NEXT_REDIRECT, jadi harus di luar try/catch agar tidak tertangkap sebagai error.
+  revalidatePath('/activity');
+  redirect('/activity');
 }
