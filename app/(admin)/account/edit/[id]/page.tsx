@@ -1,47 +1,59 @@
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import React from 'react';
+import { auth } from '@/app/auth';
+import { assignableRoles, canAssignRole } from '@/lib/roles';
+import { getAccountById } from '@/services/account';
+import { ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import EditAccountForm from './EditAccountForm';
 
-export default function EditAccessAccountPage({ params }: { params: string }) {
-  console.log('params = ', params);
+export const dynamic = 'force-dynamic';
+
+export default async function EditAccessAccountPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const [account, session] = await Promise.all([getAccountById(id), auth()]);
+
+  if (!account) {
+    notFound();
+  }
+
+  const actorRole = session?.user?.role;
+  const canEdit = canAssignRole(actorRole, account.role);
+
   return (
-    <div>
-      <div className=''>
-        <h2 className='font-semibold text-2xl'>Edit Akun Akses Dashboard</h2>
-      </div>
-      <form className='mt-10 space-y-6'>
-        <section className='w-full lg:w-1/2 space-y-4'>
-          <div className='group-input space-y-2'>
-            <div className='group-input space-y-2'>
-              <Label>Nama Lengkap</Label>
-              <Input type='text' id='nama' name='nama' placeholder='Ketik nama lengkap' />
-            </div>
-            <div className='group-input space-y-2'>
-              <Label>Username</Label>
-              <Input type='text' id='username' name='username' placeholder='Ketik username' />
-            </div>
-            <div className='group-input space-y-2'>
-              <Label>Password</Label>
-              <Input type='password' id='password' name='password' placeholder='******' />
-            </div>
-            <div className='group-input space-y-2'>
-              <Label>Status</Label>
-              <Select>
-                <SelectTrigger className='w-full'>
-                  <SelectValue placeholder='Status' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value='Aktif'>Aktif</SelectItem>
-                    <SelectItem value='NonAktif'>Non Aktif</SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </div>
+    <main className='min-h-screen w-full bg-[#F7F4ED]'>
+      <div className='max-w-5xl px-6 py-8 sm:px-8 lg:px-10'>
+        <section>
+          <Link
+            href='/account'
+            className='mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[#172536]/50 transition-colors hover:text-[#8E2730]'
+          >
+            <ArrowLeft className='h-4 w-4' />
+            Kembali ke Akun
+          </Link>
+
+          <div className='mb-3 flex items-center gap-2'>
+            <span className='h-2 w-2 rounded-full bg-[#EFCB2D]' />
+            <span className='text-xs font-bold uppercase tracking-wider text-[#8E2730]/60'>User</span>
           </div>
+
+          <h1 className='text-3xl font-black tracking-tight text-[#172536] sm:text-4xl'>Edit Akun</h1>
+          <p className='mt-2 text-sm text-[#172536]/50'>
+            Perbarui akun <span className='font-semibold'>@{account.username}</span>.
+          </p>
         </section>
-      </form>
-    </div>
+
+        {canEdit ? (
+          <EditAccountForm
+            account={account}
+            roleOptions={assignableRoles(actorRole)}
+            isSelf={session?.user?.id === account.id}
+          />
+        ) : (
+          <div role='alert' className='mt-8 rounded-2xl border border-[#172536]/10 bg-white px-6 py-8 text-sm text-[#172536]/70'>
+            Kamu tidak punya akses untuk mengubah akun dengan role <span className='font-semibold'>{account.role}</span>.
+          </div>
+        )}
+      </div>
+    </main>
   );
 }

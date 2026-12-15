@@ -41,3 +41,24 @@ export async function getAccountByUsername(username: string) {
     select: { id: true },
   });
 }
+
+export async function getAccountById(id: string) {
+  return prisma.user.findUnique({
+    where: { id },
+    select: { id: true, nama: true, username: true, role: true, status: true },
+  });
+}
+
+export async function updateAccessAccount(
+  id: string,
+  data: { nama: string; username: string; role: RoleUser; status: StatusUser },
+  newPassword?: string,
+) {
+  return prisma.user.update({
+    where: { id },
+    data: {
+      ...data,
+      ...(newPassword ? { password: hashSync(newPassword, genSaltSync(10)) } : {}),
+    },
+  });
+}

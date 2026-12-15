@@ -1,9 +1,11 @@
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
-import { CheckCircle2, ShieldCheck, UserRound, XCircle } from 'lucide-react';
+import { CheckCircle2, Pencil, ShieldCheck, UserRound, XCircle } from 'lucide-react';
+import Link from 'next/link';
 
 interface AccessAccount {
+  id: string;
   nama: string;
   username: string;
   role: string;
@@ -125,5 +127,20 @@ export const columnsAccessAccount: ColumnDef<AccessAccount>[] = [
         </span>
       );
     },
+  },
+
+  {
+    header: 'Action',
+    cell: ({ row }) => (
+      <div className='flex items-center justify-center'>
+        <Link
+          href={`/account/edit/${row.original.id}`}
+          title='Edit akun'
+          className='inline-flex size-9 items-center justify-center rounded-lg border border-[#172536]/10 text-[#172536]/60 transition-colors hover:border-[#8E2730]/20 hover:bg-[#8E2730]/5 hover:text-[#8E2730]'
+        >
+          <Pencil className='h-4 w-4' />
+        </Link>
+      </div>
+    ),
   },
 ];
