@@ -4,6 +4,7 @@ import { createNewAccessAccount } from '@/services/account';
 import type { RoleUser, StatusUser } from '@/prisma/generated/prisma/client';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
+import { ACCOUNT_MANAGER_ROLES, requireSession, UnauthorizedError } from '@/lib/authz';
 
 export type AccessAccountState = {
   success: boolean;
@@ -16,6 +17,8 @@ export async function actionNewAccessAccount(
 ): Promise<AccessAccountState> {
   let isSuccess = false;
   try {
+    await requireSession(ACCOUNT_MANAGER_ROLES);
+
     const nama = formData.get('nama') as string;
     const username = formData.get('username') as string;
     const password = formData.get('password') as string;
@@ -27,6 +30,9 @@ export async function actionNewAccessAccount(
     isSuccess = true;
     // return { success: true, error: null };
   } catch (error) {
+    if (error instanceof UnauthorizedError) {
+      return { success: false, error: error.message };
+    }
     console.log('error - ', error);
     return { success: false, error: 'Gagal buat akun' };
   }
