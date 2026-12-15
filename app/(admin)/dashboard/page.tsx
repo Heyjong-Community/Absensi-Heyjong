@@ -376,7 +376,7 @@ export default async function DashboardPage() {
             </Link>
 
             <Link
-              href='/dashboard/activity'
+              href='/activity'
               className='
                 group
                 rounded-2xl
@@ -405,7 +405,7 @@ export default async function DashboardPage() {
             </Link>
 
             <Link
-              href='/members'
+              href='/member'
               className='
                 group
                 rounded-2xl
